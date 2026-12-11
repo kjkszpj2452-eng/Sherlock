@@ -1,0 +1,26 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://sherlock:sherlock@db:5432/sherlock
+      CORS_ORIGINS: http://localhost:5173
+    volumes:
+      - ./backend/authorized_targets.json:/srv/backend/authorized_targets.json:ro
+    depends_on: [db]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sherlock
+      POSTGRES_USER: sherlock
+      POSTGRES_PASSWORD: change-this-local-password
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    # Do not publish the database port.
+  frontend:
+    image: node:22-alpine
+    working_dir: /web
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports: ["127.0.0.1:5173:5173"]
+    volumes: ["./frontend:/web"]
+volumes:
+  pgdata:
